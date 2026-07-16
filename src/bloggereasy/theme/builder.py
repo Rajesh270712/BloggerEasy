@@ -34,6 +34,7 @@ def build_blogger_xml(structure: PageStructure | dict, *, template_name: str = "
     features = structure.get("features") or {}
     has_sidebar = bool(features.get("sidebar")) or layout in {"two-column", "three-column"}
     has_left_rail = bool(features.get("magazine_left_rail")) or layout == "three-column"
+    card_grid = bool(features.get("card_grid"))
     widget_mode = str(features.get("widgets") or "default")
     dense = bool(features.get("dense"))
     post_pad = "0.6rem 0.85rem" if dense else str(spacing.get("card_padding") or "1rem 1.25rem")
@@ -44,6 +45,23 @@ def build_blogger_xml(structure: PageStructure | dict, *, template_name: str = "
     button_text = escape(str(buttons.get("color") or "#ffffff"))
     button_pad = escape(str(buttons.get("padding") or "0.55rem 0.9rem"))
     button_radius = escape(str(buttons.get("radius") or "6px"))
+    card_grid_css = ""
+    if card_grid:
+        card_grid_css = f"""
+.post-grid {{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: {gap};
+}}
+.post-grid .post {{
+  margin-bottom: 0;
+}}
+.post-card {{
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}}
+""".strip()
 
     nav = structure.get("nav_links") or []
     nav_html = "".join(
@@ -113,6 +131,7 @@ img, iframe, video {{
   padding: {button_pad};
   border-radius: {button_radius};
 }}
+{card_grid_css}
 .sidebar .widget {{
   background: {muted};
   border: 1px solid {border};
@@ -145,6 +164,9 @@ img, iframe, video {{
 }}
 """.strip()
 
+    post_class = "post post-card" if card_grid else "post"
+    post_grid_open = "            <div class='post-grid'>" if card_grid else ""
+    post_grid_close = "            </div>" if card_grid else ""
     sidebar_section = ""
     if has_sidebar:
         sidebar_widgets = _sidebar_widgets(widget_mode)
@@ -247,12 +269,14 @@ Template: {escape(template_name)}
       <b:section class='main' id='main' name='Main' showaddelement='yes'>
         <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='1'>
           <b:includable id='main'>
+{post_grid_open}
             <b:loop values='data:posts' var='post'>
-              <article class='post'>
+              <article class='{post_class}'>
                 <h3><a expr:href='data:post.url'><data:post.title/></a></h3>
                 <div class='post-body'><data:post.body/></div>
               </article>
             </b:loop>
+{post_grid_close}
           </b:includable>
         </b:widget>
       </b:section>

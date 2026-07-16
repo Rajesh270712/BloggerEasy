@@ -172,7 +172,7 @@ Luôn sao lưu theme hiện tại trước khi upload.
 | `simple` | Clean default blog |
 | `portfolio` | Portfolio / personal brand |
 | `news` | Dense editorial |
-| `magazine` | Magazine-style two-column |
+| `magazine` | Magazine card grid with featured left rail |
 | `dark` | Dark developer look |
 | `from-image` | Image palette (auto for image mode) |
 

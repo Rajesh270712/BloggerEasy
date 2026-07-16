@@ -4,7 +4,7 @@ from bloggereasy.theme.models import PageStructure, structure_dict
 
 PRESETS: dict[str, dict] = {
     "simple": {"layout_hint": "auto", "dark": False},
-    "magazine": {"layout_hint": "three-column", "dark": False, "dense": True},
+    "magazine": {"layout_hint": "three-column", "dark": False, "dense": True, "card_grid": True},
     "dark": {"layout_hint": "two-column", "dark": True},
     "from-image": {"layout_hint": "two-column", "dark": False},
     "portfolio": {
@@ -77,6 +77,10 @@ def apply_preset(structure: PageStructure | dict, template: str) -> dict:
     if preset.get("dense"):
         feats = dict(out.get("features") or {})
         feats["dense"] = True
+        out["features"] = feats
+    if preset.get("card_grid"):
+        feats = dict(out.get("features") or {})
+        feats["card_grid"] = True
         out["features"] = feats
     out["template"] = template
     return out

@@ -20,7 +20,11 @@ def test_magazine_template_generates_three_column_xml(tmp_path: Path) -> None:
     assert result["validation"]["ok"] is True
     assert result["structure"]["layout"] == "three-column"
     assert result["structure"]["features"]["magazine_left_rail"] is True
+    assert result["structure"]["features"]["card_grid"] is True
     assert "grid-template-columns: 220px 1fr 260px" in xml
+    assert "class='post-grid'" in xml
+    assert "class='post post-card'" in xml
+    assert "grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))" in xml
     assert "id='magazine-left'" in xml
     assert "type='Blog'" in xml
     assert validate_theme_file(out)["ok"] is True
@@ -45,4 +49,5 @@ def test_cli_magazine_template_works(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.stdout
     xml = out.read_text(encoding="utf-8")
     assert "id='magazine-left'" in xml
+    assert "class='post-grid'" in xml
     assert "type='Blog'" in xml
